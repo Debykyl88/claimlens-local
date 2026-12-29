@@ -44,6 +44,16 @@ test('skips questions, repeats and very short pieces', () => {
   assert.deepEqual(claims.map(claim => claim.text), ['The Earth is flat']);
 });
 
+test('keeps the first wording when only case or sentence endings differ', () => {
+  const { claims } = extractClaims('The bridge is closed. The bridge is closed! The bridge closed today. THE BRIDGE CLOSED TODAY.');
+  assert.deepEqual(claims.map(claim => claim.text), ['The bridge is closed', 'The bridge closed today']);
+});
+
+test('keeps different words and numbers distinct when skipping repeats', () => {
+  const { claims } = extractClaims('Fares rose 3.5%!! Fares rose 35%. Fares fell 3.5%. FARES ROSE 3.5%.');
+  assert.deepEqual(claims.map(claim => claim.text), ['Fares rose 3.5%!!', 'Fares rose 35%', 'Fares fell 3.5%']);
+});
+
 test('marks opinions, unless the sentence also states something checkable', () => {
   const [opinion, mixed] = extractClaims('I think this movie is beautiful. I think rents rose 20% last year.').claims;
   assert.equal(opinion.opinion, true);

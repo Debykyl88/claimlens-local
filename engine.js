@@ -104,7 +104,13 @@
     const candidates = splitSentences(text)
       .filter(sentence => !/\?["”’')\]]*$/.test(sentence))
       .map(cleanClaim)
-      .filter(sentence => wordsIn(sentence).length >= MIN_WORDS && !seen.has(sentence) && seen.add(sentence))
+      .filter(sentence => {
+        if (wordsIn(sentence).length < MIN_WORDS) return false;
+        const key = sentence.replace(/[.!…]+$/, '').toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
       .map((sentence, order) => {
         const flags = findFlags(sentence);
         const weight = RULES.filter(rule => flags.includes(rule.id)).reduce((sum, rule) => sum + rule.weight, 0);
