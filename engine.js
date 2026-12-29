@@ -84,13 +84,19 @@
   }
 
   function keywords(text) {
-    const seen = new Set();
-    const topic = wordsIn(text).filter(word => {
+    const words = wordsIn(text);
+    const topic = new Map();
+    for (const [i, word] of words.entries()) {
       const key = word.toLowerCase();
-      if (key.length < 2 || /^\d+$/.test(key) || /['’]/.test(key) || STOPWORDS.has(key) || seen.has(key)) return false;
-      return seen.add(key);
-    });
-    return topic.slice(0, MAX_KEYWORDS).join(' ') || wordsIn(text).slice(0, 6).join(' ');
+      if (key.length < 2 || /^\d+$/.test(key) || /['’]/.test(key) || STOPWORDS.has(key) || topic.has(key)) continue;
+      // Keep "New" only with a capitalized search word and room for both.
+      if (words[i - 1] === 'New' && /^\p{Lu}/u.test(word) && topic.size + 1 < MAX_KEYWORDS) {
+        topic.set('new', 'New');
+      }
+      topic.set(key, word);
+      if (topic.size === MAX_KEYWORDS) break;
+    }
+    return topic.size ? [...topic.values()].join(' ') : words.slice(0, 6).join(' ');
   }
 
   function extractClaims(text) {

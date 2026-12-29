@@ -68,6 +68,21 @@ test('search words keep the topic and drop filler', () => {
   assert.equal(keywords('Studies prove that coffee always improves memory by 40%'), 'coffee memory');
 });
 
+test('search words keep New in a name even after an ordinary new', () => {
+  assert.equal(keywords('A new mayor took office in New York'), 'mayor office New York');
+});
+
+test('search words keep New at the start of a name', () => {
+  assert.equal(keywords('New Zealand banned the drug'), 'New Zealand banned drug');
+  assert.equal(keywords('New Delhi added bus routes'), 'New Delhi added bus');
+});
+
+test('search words still drop new when it describes a study', () => {
+  assert.equal(keywords('A new study looked at tea'), 'looked tea');
+  assert.equal(keywords('New research looked at tea'), 'looked tea');
+  assert.equal(keywords('New Research looked at tea'), 'looked tea');
+});
+
 test('status comes only from the sources added', () => {
   const status = (...relationships) => claimStatus(claimWith(...relationships)).status;
   assert.equal(status(), 'UNVERIFIED');
